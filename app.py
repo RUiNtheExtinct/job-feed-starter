@@ -4,8 +4,10 @@ GET /                                    -> small mobile page (city filter + sea
 GET /jobs?city=Pune&q=analyst            -> fresher posts in Pune whose title contains "analyst", newest first
 GET /jobs?fresher_only=false             -> all (deduped) posts
 GET /cities                              -> cities that have at least one fresher post
+GET /stats                               -> fresher totals per city (used by the page header)
 """
 import os
+from collections import Counter
 from typing import Optional
 
 from fastapi import FastAPI, Query
@@ -20,7 +22,8 @@ app = FastAPI(title="Fresher job feed")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
 
 JOBS = load()  # 325 posts, read once per process
-CITIES = sorted({j["city"] for j in fresher_feed(JOBS)})
+FRESHER = fresher_feed(JOBS)
+CITIES = sorted({j["city"] for j in FRESHER})
 
 
 @app.get("/", include_in_schema=False)
@@ -40,3 +43,13 @@ def jobs(
 @app.get("/cities")
 def cities():
     return CITIES
+
+
+@app.get("/stats")
+def stats():
+    counts = Counter(j["city"] for j in FRESHER)
+    return {
+        "total": len(FRESHER),
+        "cities": [{"city": c, "count": n} for c, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))],
+        "latest_post": max((j["posted_on"] for j in FRESHER), default=None),
+    }

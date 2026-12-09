@@ -75,3 +75,15 @@ def test_http_cities_and_home_page():
     assert cities == sorted(cities) and "Bengaluru" in cities and "bangalore" not in cities
     home = c.get("/")
     assert home.status_code == 200 and "text/html" in home.headers["content-type"]
+
+
+def test_http_stats_counts_add_up():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from app import app
+
+    s = TestClient(app).get("/stats").json()
+    assert s["total"] == len(fresher_feed(JOBS)) == sum(c["count"] for c in s["cities"])
+    counts = [c["count"] for c in s["cities"]]
+    assert counts == sorted(counts, reverse=True)

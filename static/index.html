@@ -3,67 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fresher Jobs</title>
-<meta name="description" content="Jobs for freshers (0-1 years), filtered by city and role.">
+<title>Fresher Feed</title>
+<meta name="description" content="Openings that accept 0–1 years of experience, filtered by city and role.">
+<meta name="theme-color" content="#EEF2F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1733" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b19; --muted: #6b6860; --line: #e4e1d8;
-    --accent: #1f6f5c; --accent-ink: #ffffff; --chip: #e8f1ee;
+    --paper: #EEF2F8;      /* page */
+    --sheet: #FFFFFF;      /* list surface */
+    --ink: #16265F;        /* ballpoint blue: text + primary */
+    --ink-soft: #4B5B8C;   /* secondary text */
+    --ink-faint: #6E7DA8;  /* unselected cities (large text, >= 3:1) */
+    --rule: #D3DBEA;       /* notebook rules */
+    --marigold: #F2B01E;   /* fresher-friendly highlight */
+    --marigold-ink: #3A2A00;
+    --mark: #FCE7A6;
+    --focus: #2F5BFF;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141412; --card: #1d1c1a; --ink: #efede6; --muted: #a09d94; --line: #2e2d29;
-            --accent: #5cc3a6; --accent-ink: #0d1f1a; --chip: #1f2e2a; }
+    :root {
+      --paper: #0F1733; --sheet: #16204A; --ink: #E7ECFA; --ink-soft: #AEB9DA; --ink-faint: #7D8CBB;
+      --rule: #26325F; --marigold: #F2B01E; --marigold-ink: #2A1E00; --mark: #5A4610; --focus: #8EA8FF;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 1; background: var(--bg);
-           padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
-  h1 { font-size: 1.25rem; margin: 0 0 12px; letter-spacing: -0.01em; }
-  h1 small { font-weight: 400; color: var(--muted); font-size: .85rem; margin-left: 6px; }
-  .filters { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--card);
-                  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 44px; }
-  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  main { padding: 12px 16px 32px; max-width: 720px; margin: 0 auto; }
-  #status { color: var(--muted); font-size: .9rem; margin: 4px 0 12px; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .title { font-weight: 600; margin: 0 0 2px; }
-  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .chip { background: var(--chip); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: .8rem; }
-  a.apply { color: var(--accent-ink); background: var(--accent); text-decoration: none; font-weight: 600;
-            font-size: .9rem; border-radius: 8px; padding: 8px 14px; min-height: 36px; display: inline-flex; align-items: center; }
-  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
-  @media (min-width: 640px) {
-    header { padding: 20px 24px 14px; }
-    .filters { grid-template-columns: 2fr 1fr; max-width: 720px; }
-    header > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    font-optical-sizing: auto; font-size: 16px; line-height: 1.5;
   }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+  /* Masthead */
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 20px 0 4px; }
+  .brand { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .brand span { color: var(--marigold); }
+  .tabs { display: flex; gap: 4px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 3px; }
+  .tabs button { border: 0; background: none; border-radius: 999px; padding: 6px 12px; font-size: .9rem; cursor: pointer; color: var(--ink-soft); min-height: 36px; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .lede { font-size: clamp(1.6rem, 6.2vw, 2.6rem); line-height: 1.08; font-weight: 650; letter-spacing: -0.025em; margin: 18px 0 6px; max-width: 18ch; }
+  .sub { color: var(--ink-soft); margin: 0 0 18px; max-width: 52ch; }
+
+  /* Search */
+  .search { position: relative; }
+  .search input {
+    width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--sheet);
+    border: 1.5px solid var(--rule); border-radius: 14px; padding: 14px 44px 14px 16px; min-height: 52px;
+  }
+  .search input::placeholder { color: var(--ink-faint); }
+  .search input:focus { outline: none; border-color: var(--ink); }
+  .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none;
+           width: 40px; height: 40px; border-radius: 10px; cursor: pointer; color: var(--ink-soft); font-size: 1.3rem; line-height: 1; }
+  .roles { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; scrollbar-width: none; }
+  .roles::-webkit-scrollbar { display: none; }
+  .roles button { flex: none; border: 1px solid var(--rule); background: transparent; border-radius: 999px;
+                  padding: 6px 14px; font-size: .92rem; cursor: pointer; min-height: 36px; color: var(--ink-soft); }
+  .roles button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* The one loud thing: cities as big type */
+  .cities {
+    display: flex; gap: 4px 22px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none;
+    margin: 22px -16px 0; padding: 4px 16px 10px;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .cities::-webkit-scrollbar { display: none; }
+  .city {
+    flex: none; scroll-snap-align: start; border: 0; background: none; padding: 0; cursor: pointer;
+    font-size: clamp(2.1rem, 10vw, 4.4rem); line-height: 1; letter-spacing: -0.04em;
+    font-weight: 300; color: var(--ink-faint); transition: color .15s, font-weight .15s;
+  }
+  .city sup { font-size: .32em; letter-spacing: 0; font-weight: 500; margin-left: 3px; vertical-align: .95em; }
+  .city:hover { color: var(--ink-soft); }
+  .city[aria-pressed="true"] { color: var(--ink); font-weight: 760; }
+  .city[aria-pressed="true"] sup { color: var(--marigold); }
+
+  /* Results */
+  .status { color: var(--ink-soft); font-size: .95rem; margin: 14px 0 10px; min-height: 1.5em; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border-radius: 18px; border: 1px solid var(--rule); }
+  .list[aria-busy="true"] { opacity: .55; }
+  .job { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 14px; padding: 16px; border-top: 1px solid var(--rule); }
+  .job:first-child { border-top: 0; }
+  .logo { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+          font-weight: 700; font-size: .95rem; letter-spacing: -0.02em; }
+  .title { margin: 0; font-size: 1.08rem; font-weight: 640; line-height: 1.25; letter-spacing: -0.01em; }
+  .title mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .co { margin: 2px 0 0; color: var(--ink-soft); font-size: .95rem; }
+  .save { grid-row: span 2; align-self: start; border: 0; background: none; width: 40px; height: 40px; border-radius: 10px;
+          cursor: pointer; color: var(--ink-faint); display: grid; place-items: center; }
+  .save svg { width: 22px; height: 22px; }
+  .save[aria-pressed="true"] { color: var(--marigold); }
+  .save[aria-pressed="true"] path { fill: currentColor; }
+  .foot { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+  .exp { font-size: .82rem; font-weight: 600; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--rule); color: var(--ink-soft); }
+  .exp.t0 { background: var(--marigold); border-color: var(--marigold); color: var(--marigold-ink); }
+  .exp.t1 { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .date { font-size: .88rem; color: var(--ink-soft); }
+  .open { margin-left: auto; font-weight: 650; font-size: .95rem; color: var(--ink); text-underline-offset: 3px; padding: 6px 0; }
+  .more { display: block; width: 100%; margin: 14px 0 0; border: 1.5px solid var(--ink); background: none; border-radius: 14px;
+          padding: 12px; font-weight: 650; cursor: pointer; min-height: 48px; }
+  .empty { padding: 40px 20px; text-align: left; }
+  .empty h2 { margin: 0 0 6px; font-size: 1.25rem; letter-spacing: -0.01em; }
+  .empty p { margin: 0 0 14px; color: var(--ink-soft); }
+  .empty button { border: 0; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; min-height: 44px; }
+  footer { color: var(--ink-soft); font-size: .85rem; padding: 28px 0 40px; max-width: 60ch; }
+  footer a { color: inherit; }
+  [hidden] { display: none !important; }
+
+  @media (min-width: 720px) {
+    .wrap { padding: 0 32px; }
+    .cities { flex-wrap: wrap; overflow: visible; margin: 26px 0 0; padding: 0 0 6px; gap: 2px 24px; -webkit-mask-image: none; mask-image: none; }
+    .city { font-size: clamp(2.2rem, 4.2vw, 3.1rem); }
+    .job { padding: 18px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Fresher jobs <small>0–1 years experience</small></h1>
-  <form class="filters" role="search" onsubmit="return false">
-    <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role" autocomplete="off">
-    <select id="city" aria-label="City"><option value="">All cities</option></select>
-  </form>
-</header>
-<main>
-  <p id="status" aria-live="polite">Loading…</p>
-  <ul id="list"></ul>
-</main>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <p class="brand">fresher<span>feed</span></p>
+      <div class="tabs" role="tablist" aria-label="View">
+        <button role="tab" id="tab-all" aria-selected="true">All openings</button>
+        <button role="tab" id="tab-saved" aria-selected="false">Saved <span id="saved-count"></span></button>
+      </div>
+    </div>
+    <h1 class="lede" id="lede">Your first job, sorted by city.</h1>
+    <p class="sub" id="sub">Every opening here accepts 0–1 years of experience. Duplicate listings are removed.</p>
+
+    <div id="filters">
+      <form class="search" role="search" onsubmit="return false">
+        <input id="q" type="search" placeholder="Search roles, like analyst or design" aria-label="Search roles" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>×</button>
+      </form>
+      <div class="roles" id="roles" aria-label="Quick role filters"></div>
+      <nav class="cities" id="cities" aria-label="Filter by city"></nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="status" id="status" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+    <button class="more" id="more" hidden>Show more openings</button>
+  </main>
+
+  <footer>
+    Demo data: the 325 listings are fictional and their links point to example.com placeholders.
+    Served by a small <a href="/docs">FastAPI backend</a>, try <a href="/jobs?city=Pune&amp;q=analyst">/jobs?city=Pune&amp;q=analyst</a>.
+  </footer>
+</div>
+
 <script>
-  const $q = document.getElementById("q"), $city = document.getElementById("city");
-  const $list = document.getElementById("list"), $status = document.getElementById("status");
+(() => {
+  const PAGE = 20;
+  const ROLES = ["Analyst", "Developer", "Engineer", "Design", "Product", "Sales", "Marketing", "Intern"];
+  const LOGO_TINTS = [["#DDE6FF", "#1E3A8A"], ["#FFE9B8", "#6B4A00"], ["#D9F2E6", "#155C3B"], ["#FADADD", "#7A1F33"],
+                      ["#E8E0FF", "#40287A"], ["#D6F0F5", "#0E5563"], ["#F3E4D7", "#6A3A12"], ["#E4E8EE", "#2B3445"]];
+  const $ = id => document.getElementById(id);
   const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
+
+  const params = new URLSearchParams(location.search);
+  const state = { city: params.get("city") || "", q: params.get("q") || "", view: params.get("view") === "saved" ? "saved" : "all",
+                  jobs: [], shown: PAGE, total: 0 };
   let seq = 0, timer;
 
-  // Keep filters in the URL so a filtered view can be shared or bookmarked.
-  const params = new URLSearchParams(location.search);
-  $q.value = params.get("q") || "";
+  // Saved openings live in this browser only. Storage can be blocked (private mode), so never let it break the page.
+  const store = {
+    read() { try { return JSON.parse(localStorage.getItem("ff-saved") || "{}"); } catch { return {}; } },
+    write(v) { try { localStorage.setItem("ff-saved", JSON.stringify(v)); } catch {} },
+  };
+  let saved = store.read();
 
   function el(tag, cls, text) {           // textContent only: job data is never parsed as HTML
     const n = document.createElement(tag);
@@ -71,47 +187,165 @@
     if (text != null) n.textContent = text;
     return n;
   }
-
-  function render(jobs) {
-    $list.replaceChildren();
-    if (!jobs.length) { $list.append(el("li", "empty", "No fresher jobs match. Try another city or word.")); }
-    for (const j of jobs) {
-      const li = el("li");
-      li.append(el("p", "title", j.title), el("p", "meta", `${j.company} · ${j.city} · ${fmt.format(new Date(j.posted_on))}`));
-      const row = el("div", "row");
-      const a = el("a", "apply", "View post");
-      a.href = j.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      row.append(el("span", "chip", j.experience), a);
-      li.append(row);
-      $list.append(li);
+  function tint(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return LOGO_TINTS[h % LOGO_TINTS.length]; }
+  function initials(name) { return name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase(); }
+  function tier(exp) {                    // t0 = no experience needed, t1 = up to a year, t2 = 1+ years accepted
+    const e = exp.toLowerCase();
+    if (/fresher|intern/.test(e)) return "t0";
+    const nums = (e.match(/\d+/g) || []).map(Number);
+    return nums.length && Math.max(...nums) <= 1 ? "t1" : "t2";
+  }
+  function highlight(text, q) {
+    const frag = document.createDocumentFragment();
+    const needle = q.trim().toLowerCase();
+    if (!needle) { frag.append(text); return frag; }
+    let i = 0, lower = text.toLowerCase(), at;
+    while ((at = lower.indexOf(needle, i)) !== -1) {
+      frag.append(text.slice(i, at), el("mark", "", text.slice(at, at + needle.length)));
+      i = at + needle.length;
     }
-    $status.textContent = `${jobs.length} job${jobs.length === 1 ? "" : "s"}, newest first`;
+    frag.append(text.slice(i));
+    return frag;
+  }
+  const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+  function jobRow(j) {
+    const li = el("li", "job");
+    const [bg, fg] = tint(j.company);
+    const logo = el("div", "logo", initials(j.company));
+    logo.style.background = bg; logo.style.color = fg; logo.setAttribute("aria-hidden", "true");
+
+    const title = el("h3", "title"); title.append(highlight(j.title, state.view === "all" ? state.q : ""));
+    const co = el("p", "co", `${j.company}, ${j.city}`);
+
+    const save = el("button", "save"); save.innerHTML = star;
+    const isSaved = () => Boolean(saved[j.id]);
+    const sync = () => { save.setAttribute("aria-pressed", isSaved()); save.setAttribute("aria-label", `${isSaved() ? "Remove" : "Save"} ${j.title} at ${j.company}`); };
+    sync();
+    save.addEventListener("click", () => {
+      if (isSaved()) delete saved[j.id]; else saved[j.id] = j;
+      store.write(saved); sync(); renderSavedCount();
+      if (state.view === "saved") render();
+    });
+
+    const foot = el("div", "foot");
+    const exp = el("span", `exp ${tier(j.experience)}`, j.experience);
+    const date = el("time", "date", `Posted ${fmt.format(new Date(j.posted_on + "T00:00:00"))}`); date.dateTime = j.posted_on;
+    const open = el("a", "open", "Open listing"); open.href = j.url; open.target = "_blank"; open.rel = "noopener noreferrer";
+    foot.append(exp, date, open);
+
+    li.append(logo, title, save, co, foot);
+    return li;
+  }
+
+  function emptyState() {
+    const li = el("li", "empty");
+    if (state.view === "saved") {
+      li.append(el("h2", "", "Nothing saved yet"), el("p", "", "Tap the star on any opening to keep it here. Saved openings stay in this browser."));
+      const b = el("button", "", "Browse openings"); b.onclick = () => setView("all"); li.append(b);
+    } else {
+      const where = state.city ? ` in ${state.city}` : "";
+      li.append(el("h2", "", state.q ? `No openings for “${state.q}”${where}` : `No openings${where}`),
+                el("p", "", "Try a shorter word, or look across every city."));
+      const b = el("button", "", state.city ? "Search all cities" : "Clear search");
+      b.onclick = () => { if (state.city) setCity(""); else { $("q").value = ""; state.q = ""; load(); } };
+      li.append(b);
+    }
+    return li;
+  }
+
+  function render() {
+    const jobs = state.view === "saved" ? Object.values(saved).sort((a, b) => b.posted_on.localeCompare(a.posted_on)) : state.jobs;
+    const list = $("list");
+    list.replaceChildren(...(jobs.length ? jobs.slice(0, state.shown).map(jobRow) : [emptyState()]));
+    $("more").hidden = jobs.length <= state.shown;
+    $("more").textContent = `Show more openings (${jobs.length - state.shown} left)`;
+    if (state.view === "saved") $("status").textContent = jobs.length ? `${jobs.length} saved` : "";
+    else $("status").textContent = jobs.length
+      ? `${jobs.length} opening${jobs.length === 1 ? "" : "s"}${state.city ? ` in ${state.city}` : " across all cities"}, newest first`
+      : "";
+  }
+
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (state.city) p.set("city", state.city);
+    if (state.q) p.set("q", state.q);
+    if (state.view === "saved") p.set("view", "saved");
+    history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
   }
 
   async function load() {
+    syncUrl(); syncControls();
+    state.shown = PAGE;
+    if (state.view === "saved") { render(); return; }
     const p = new URLSearchParams();
-    if ($city.value) p.set("city", $city.value);
-    if ($q.value.trim()) p.set("q", $q.value.trim());
-    history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
-    const mine = ++seq;                     // ignore responses that arrive out of order
-    $status.textContent = "Loading…";
+    if (state.city) p.set("city", state.city);
+    if (state.q) p.set("q", state.q);
+    const mine = ++seq;                     // drop responses that arrive out of order
+    $("list").setAttribute("aria-busy", "true");
     try {
       const r = await fetch(`/jobs?${p}`);
       if (!r.ok) throw new Error(r.status);
       const jobs = await r.json();
-      if (mine === seq) render(jobs);
-    } catch (e) {
-      if (mine === seq) { $list.replaceChildren(); $status.textContent = "Could not load jobs. Please retry."; }
+      if (mine !== seq) return;
+      state.jobs = jobs; render();
+    } catch {
+      if (mine !== seq) return;
+      $("list").replaceChildren(); $("more").hidden = true;
+      $("status").textContent = "Openings didn’t load. Check your connection and refresh the page.";
+    } finally {
+      if (mine === seq) $("list").removeAttribute("aria-busy");
     }
   }
 
-  fetch("/cities").then(r => r.json()).then(cities => {
-    for (const c of cities) $city.append(new Option(c, c));
-    $city.value = params.get("city") || "";
-  }).finally(load);
+  function syncControls() {
+    $("clear").hidden = !state.q;
+    for (const b of $("cities").children) b.setAttribute("aria-pressed", b.dataset.city === state.city);
+    for (const b of $("roles").children) b.setAttribute("aria-pressed", b.dataset.q.toLowerCase() === state.q.toLowerCase());
+    $("tab-all").setAttribute("aria-selected", state.view === "all");
+    $("tab-saved").setAttribute("aria-selected", state.view === "saved");
+    $("filters").hidden = state.view === "saved";
+  }
 
-  $city.addEventListener("change", load);
-  $q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 200); });
+  function setCity(city) {
+    state.city = city; load();
+    revealCity(true);
+  }
+  function revealCity(animate) {          // scroll the city row (not the page) so the selected city is in view
+    const row = $("cities"), btn = [...row.children].find(b => b.dataset.city === state.city);
+    if (!btn || row.scrollWidth <= row.clientWidth) return;
+    const smooth = animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({ left: Math.max(0, btn.offsetLeft - row.offsetLeft - 16), behavior: smooth ? "smooth" : "auto" });
+  }
+  function setView(v) { state.view = v; load(); }
+  function renderSavedCount() { const n = Object.keys(saved).length; $("saved-count").textContent = n ? n : ""; }
+
+  // Controls
+  for (const r of ROLES) {
+    const b = el("button", "", r); b.type = "button"; b.dataset.q = r;
+    b.onclick = () => { state.q = state.q.toLowerCase() === r.toLowerCase() ? "" : r; $("q").value = state.q; load(); };
+    $("roles").append(b);
+  }
+  $("q").value = state.q;
+  $("q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); load(); }, 200); });
+  $("clear").onclick = () => { $("q").value = ""; state.q = ""; load(); $("q").focus(); };
+  $("more").onclick = () => { state.shown += PAGE; render(); };
+  $("tab-all").onclick = () => setView("all");
+  $("tab-saved").onclick = () => setView("saved");
+  renderSavedCount();
+
+  fetch("/stats").then(r => r.json()).then(s => {
+    const mk = (label, city, count) => {
+      const b = el("button", "city", label); b.type = "button"; b.dataset.city = city;
+      const sup = el("sup", "", String(count)); sup.setAttribute("aria-label", `${count} openings`); b.append(sup);
+      b.onclick = () => setCity(state.city === city && city ? "" : city);
+      return b;
+    };
+    $("cities").replaceChildren(mk("Everywhere", "", s.total), ...s.cities.map(c => mk(c.city, c.city, c.count)));
+    $("lede").textContent = `${s.total} first jobs across ${s.cities.length} cities.`;
+    syncControls(); revealCity(false);
+  }).catch(() => {}).finally(load);
+})();
 </script>
 </body>
 </html>
